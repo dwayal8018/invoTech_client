@@ -1,0 +1,273 @@
+<div class="sales-container" [attr.data-theme]="themeService.isDarkTheme ? 'dark' : 'light'">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <h1 class="page-title">Sales Management</h1>
+      <p class="page-subtitle">View and manage sales transactions.</p>
+    </div>
+    <div class="header-actions">
+      <button mat-raised-button color="primary" class="new-sale-btn" (click)="startNewSale()">
+        <mat-icon>add</mat-icon> New Sale
+      </button>
+    </div>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon">
+        <mat-icon>receipt</mat-icon>
+      </div>
+      <div class="stat-content">
+        <div class="stat-value">{{ recentSales.length }}</div>
+        <div class="stat-label">Total Sales</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon revenue">
+        <mat-icon>attach_money</mat-icon>
+      </div>
+      <div class="stat-content">
+        <div class="stat-value">₹{{ getTotalRevenue() }}</div>
+        <div class="stat-label">Total Revenue</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon profit">
+        <mat-icon>trending_up</mat-icon>
+      </div>
+      <div class="stat-content">
+        <div class="stat-value">₹{{ getTotalProfit() }}</div>
+        <div class="stat-label">Total Profit</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon avg">
+        <mat-icon>analytics</mat-icon>
+      </div>
+      <div class="stat-content">
+        <div class="stat-value">₹{{ getAverageSale() }}</div>
+        <div class="stat-label">Avg Sale Value</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters Section -->
+  <div class="filters-section">
+    <div class="search-filter">
+      <mat-form-field appearance="fill" class="search-field">
+        <mat-label>Search sales...</mat-label>
+        <input matInput [(ngModel)]="searchQuery" name="searchQuery" (input)="filterSales()"
+          placeholder="Invoice number, customer name, or phone">
+        <mat-icon matSuffix>search</mat-icon>
+      </mat-form-field>
+    </div>
+
+    <div class="filter-controls">
+      <mat-form-field appearance="fill" class="date-filter">
+        <mat-label>From Date</mat-label>
+        <input matInput [matDatepicker]="fromPicker" [(ngModel)]="fromDate" name="fromDate" (dateChange)="filterSales()">
+        <mat-datepicker-toggle matIconSuffix [for]="fromPicker"></mat-datepicker-toggle>
+        <mat-datepicker #fromPicker></mat-datepicker>
+      </mat-form-field>
+
+      <mat-form-field appearance="fill" class="date-filter">
+        <mat-label>To Date</mat-label>
+        <input matInput [matDatepicker]="toPicker" [(ngModel)]="toDate" name="toDate" (dateChange)="filterSales()">
+        <mat-datepicker-toggle matIconSuffix [for]="toPicker"></mat-datepicker-toggle>
+        <mat-datepicker #toPicker></mat-datepicker>
+      </mat-form-field>
+
+      <mat-form-field appearance="fill" class="payment-filter">
+        <mat-label>Payment Method</mat-label>
+        <mat-select [(ngModel)]="selectedPaymentMethod" name="selectedPaymentMethod" (selectionChange)="filterSales()">
+          <mat-option value="">All</mat-option>
+          <mat-option value="cash">Cash</mat-option>
+          <mat-option value="card">Card</mat-option>
+          <mat-option value="upi">UPI</mat-option>
+          <mat-option value="credit">Credit</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+  </div>
+
+  <!-- Sales Table -->
+  <div class="table-container">
+    <table mat-table [dataSource]="filteredSales" matSort class="sales-table">
+
+      <!-- Invoice Number Column -->
+      <ng-container matColumnDef="invoiceNumber">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Invoice</th>
+        <td mat-cell *matCellDef="let sale">{{ sale.invoiceNumber }}</td>
+      </ng-container>
+
+      <!-- Customer Column -->
+      <ng-container matColumnDef="customer">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Customer</th>
+        <td mat-cell *matCellDef="let sale">
+          <div class="customer-info">
+            <div class="customer-name">{{ sale.customerName || 'Walk-in Customer' }}</div>
+            <div class="customer-phone" *ngIf="sale.customerPhone">{{ sale.customerPhone }}</div>
+          </div>
+        </td>
+      </ng-container>
+
+      <!-- Date Column -->
+      <ng-container matColumnDef="date">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Date</th>
+        <td mat-cell *matCellDef="let sale">{{ sale.date | date:'short' }}</td>
+      </ng-container>
+
+      <!-- Items Column -->
+      <ng-container matColumnDef="items">
+        <th mat-header-cell *matHeaderCellDef>Items</th>
+        <td mat-cell *matCellDef="let sale">{{ sale.items?.length || 0 }}</td>
+      </ng-container>
+
+      <!-- Total Column -->
+      <ng-container matColumnDef="total">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Total</th>
+        <td mat-cell *matCellDef="let sale">₹{{ sale.total }}</td>
+      </ng-container>
+
+      <!-- Profit Column -->
+      <ng-container matColumnDef="profit">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Profit</th>
+        <td mat-cell *matCellDef="let sale" [class]="sale.profit >= 0 ? 'profit-positive' : 'profit-negative'">
+          ₹{{ sale.profit }}
+        </td>
+      </ng-container>
+
+      <!-- Payment Method Column -->
+      <ng-container matColumnDef="paymentMethod">
+        <th mat-header-cell *matHeaderCellDef>Payment</th>
+        <td mat-cell *matCellDef="let sale">
+          <mat-chip [color]="getPaymentColor(sale.paymentMethod)" selected>
+            {{ sale.paymentMethod | titlecase }}
+          </mat-chip>
+        </td>
+      </ng-container>
+
+      <!-- Actions Column -->
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef>Actions</th>
+        <td mat-cell *matCellDef="let sale">
+          <div class="action-buttons">
+            <button mat-icon-button color="primary" (click)="viewSaleDetails(sale)" matTooltip="View Details">
+              <mat-icon>visibility</mat-icon>
+            </button>
+            <button mat-icon-button color="accent" (click)="printInvoice()" matTooltip="Print Invoice">
+              <mat-icon>print</mat-icon>
+            </button>
+            <button mat-icon-button color="warn" (click)="deleteSale(sale)" matTooltip="Delete Sale">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+    </table>
+
+    <!-- No Data Message -->
+    <div *ngIf="filteredSales.length === 0" class="no-data">
+      <mat-icon>receipt</mat-icon>
+      <h3>No sales found</h3>
+      <p>Start by creating a new sale transaction.</p>
+    </div>
+  </div>
+
+  <!-- Sale Details Modal -->
+  <div *ngIf="showSaleDetails" class="modal-overlay" (click)="closeSaleDetails()">
+    <div class="modal-content sale-details-modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Sale Details - {{ selectedSale?.invoiceNumber }}</h3>
+        <button mat-icon-button (click)="closeSaleDetails()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <div class="sale-details-content">
+        <!-- Customer Information -->
+        <div class="customer-section">
+          <h4>Customer Information</h4>
+          <div class="customer-details">
+            <div class="detail-row">
+              <span class="label">Name:</span>
+              <span class="value">{{ selectedSale?.customerName || 'Walk-in Customer' }}</span>
+            </div>
+            <div class="detail-row" *ngIf="selectedSale?.customerPhone">
+              <span class="label">Phone:</span>
+              <span class="value">{{ selectedSale?.customerPhone }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="label">Date:</span>
+              <span class="value">{{ selectedSale?.date | date:'medium' }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="label">Payment Method:</span>
+              <span class="value">{{ selectedSale?.paymentMethod | titlecase }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Items Table -->
+        <div class="items-section">
+          <h4>Items Purchased</h4>
+          <table class="items-table">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Qty</th>
+                <th>Unit Price</th>
+                <th>Total</th>
+                <th>Profit</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of selectedSale?.items">
+                <td>{{ item.product.name }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>₹{{ item.unitPrice }}</td>
+                <td>₹{{ item.total }}</td>
+                <td [class]="item.profit >= 0 ? 'profit-positive' : 'profit-negative'">₹{{ item.profit }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Totals -->
+        <div class="totals-section">
+          <div class="total-row">
+            <span class="label">Subtotal:</span>
+            <span class="value">₹{{ selectedSale?.subtotal }}</span>
+          </div>
+          <div class="total-row" *ngIf="selectedSale?.discount">
+            <span class="label">Discount:</span>
+            <span class="value">-₹{{ selectedSale?.discount }}</span>
+          </div>
+          <div class="total-row final-total">
+            <span class="label">Total:</span>
+            <span class="value">₹{{ selectedSale?.total }}</span>
+          </div>
+          <div class="total-row">
+            <span class="label">Total Profit:</span>
+            <span class="value" [class]="(selectedSale?.profit || 0) >= 0 ? 'profit-positive' : 'profit-negative'">
+              ₹{{ selectedSale?.profit }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button mat-button (click)="closeSaleDetails()">Close</button>
+        <button mat-raised-button color="primary" (click)="printInvoice()">
+          <mat-icon>print</mat-icon> Print Invoice
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,176 @@
+<div class="purchase-container" [attr.data-theme]="themeService.isDarkTheme ? 'dark' : 'light'">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <h1 class="page-title">Purchase Management</h1>
+      <p class="page-subtitle">Manage supplier purchases and inventory procurement.</p>
+    </div>
+    <div class="header-actions">
+      <button mat-raised-button color="primary" class="new-purchase-btn" (click)="toggleForm()">
+        <mat-icon>add_shopping_cart</mat-icon> New Purchase
+      </button>
+    </div>
+  </div>
+
+  <div class="purchase-layout">
+
+    <!-- Purchase Form -->
+    <div *ngIf="showForm" class="form-section">
+
+      <!-- Purchase Details Card -->
+      <div class="purchase-details-card">
+        <h3 class="card-title">{{ isEditMode ? 'Edit Purchase' : 'New Purchase' }}</h3>
+
+        <div class="form-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>Supplier Name</mat-label>
+            <input matInput [(ngModel)]="newPurchase.supplier" placeholder="Enter supplier name">
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Invoice Number</mat-label>
+            <input matInput [(ngModel)]="newPurchase.invoiceNumber" placeholder="Invoice #">
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Purchase Date</mat-label>
+            <input matInput [matDatepicker]="picker" [(ngModel)]="newPurchase.purchaseDate">
+            <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+            <mat-datepicker #picker></mat-datepicker>
+          </mat-form-field>
+        </div>
+      </div>
+
+      <!-- Add Items Card -->
+      <div class="add-items-card">
+        <h3 class="card-title">Add Purchase Items</h3>
+
+        <div class="item-form-grid">
+          <mat-form-field appearance="outline" class="product-select">
+            <mat-label>Select Product</mat-label>
+            <mat-select [(ngModel)]="newItem.productId">
+              <mat-option [value]="null">Choose a product</mat-option>
+              <mat-option *ngFor="let product of products" [value]="product.id">
+                {{ product.name }}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="quantity-field">
+            <mat-label>Quantity</mat-label>
+            <input matInput type="number" [(ngModel)]="newItem.quantity" min="1">
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="unit-cost-field">
+            <mat-label>Unit Cost (₹)</mat-label>
+            <input matInput type="number" [(ngModel)]="newItem.unitCost" min="0" step="0.01">
+          </mat-form-field>
+
+          <div class="add-item-actions">
+            <button mat-raised-button color="accent" (click)="addItem()" [disabled]="!newItem.productId || !newItem.quantity || !newItem.unitCost">
+              <mat-icon>add</mat-icon> Add Item
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Items List Card -->
+      <div class="items-list-card" *ngIf="newPurchase.purchaseItems.length > 0">
+        <h3 class="card-title">Purchase Items</h3>
+
+        <div class="items-table">
+          <div class="table-header">
+            <span class="product-col">Product</span>
+            <span class="qty-col">Qty</span>
+            <span class="cost-col">Unit Cost</span>
+            <span class="total-col">Total</span>
+            <span class="action-col">Action</span>
+          </div>
+
+          <div class="table-body">
+            <div class="table-row" *ngFor="let item of newPurchase.purchaseItems; let i = index">
+              <span class="product-col">{{ getProductName(item.productId) }}</span>
+              <span class="qty-col">{{ item.quantity }}</span>
+              <span class="cost-col">₹{{ item.unitCost }}</span>
+              <span class="total-col total-amount">₹{{ item.totalCost }}</span>
+              <span class="action-col">
+                <button mat-icon-button color="warn" (click)="removeItem(i)">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Totals Section -->
+        <div class="totals-section">
+          <div class="total-row">
+            <span>Total Items:</span>
+            <span>{{ newPurchase.purchaseItems.length }}</span>
+          </div>
+          <div class="total-row grand-total">
+            <span>Grand Total:</span>
+            <span>₹{{ newPurchase.totalAmount }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="form-actions">
+        <button mat-button (click)="toggleForm()">
+          <mat-icon>cancel</mat-icon> Cancel
+        </button>
+        <button mat-raised-button color="primary" (click)="savePurchase()" [disabled]="!newPurchase.supplier || !newPurchase.invoiceNumber || newPurchase.purchaseItems.length === 0">
+          <mat-icon>save</mat-icon> {{ isEditMode ? 'Update Purchase' : 'Save Purchase' }}
+        </button>
+      </div>
+
+    </div>
+
+    <!-- Purchase History -->
+    <div class="history-section">
+      <div class="history-card">
+        <h3 class="card-title">Purchase History</h3>
+
+        <div class="purchases-list" *ngIf="purchases.length > 0; else noPurchases">
+          <div class="purchase-item" *ngFor="let purchase of purchases; let i = index">
+            <div class="purchase-header">
+              <div class="purchase-info">
+                <div class="supplier-name">{{ purchase.supplier }}</div>
+                <div class="invoice-number">{{ purchase.invoiceNumber }}</div>
+              </div>
+              <div class="purchase-meta">
+                <div class="purchase-date">{{ purchase.purchaseDate | date:'mediumDate' }}</div>
+                <div class="total-amount">₹{{ purchase.totalAmount }}</div>
+              </div>
+            </div>
+
+            <div class="purchase-details">
+              <div class="items-count">{{ purchase.purchaseItems.length }} items purchased</div>
+              <div class="purchase-actions">
+                <button mat-button color="primary" (click)="editPurchase(purchase, i)">
+                  <mat-icon>edit</mat-icon> Edit
+                </button>
+                <button mat-button color="accent" (click)="viewPurchaseDetails(purchase)">
+                  <mat-icon>visibility</mat-icon> View Details
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <ng-template #noPurchases>
+          <div class="no-purchases">
+            <mat-icon>shopping_cart</mat-icon>
+            <h4>No purchases yet</h4>
+            <p>Start by adding your first purchase order.</p>
+          </div>
+        </ng-template>
+
+      </div>
+    </div>
+
+  </div>
+
+</div>

@@ -1,0 +1,171 @@
+<div class="pos-container" [attr.data-theme]="themeService.isDarkTheme ? 'dark' : 'light'">
+
+  <!-- HEADER -->
+  <div class="pos-header">
+    <div class="header-brand">
+      <mat-icon>point_of_sale</mat-icon>
+      <span>POINT OF SALE</span>
+    </div>
+    <button mat-raised-button color="primary" (click)="startNewSale()">
+      <mat-icon>refresh</mat-icon>
+      New Sale
+    </button>
+  </div>
+
+  <div class="pos-content">
+
+    <!-- LEFT PANEL - PRODUCTS -->
+    <div class="products-panel">
+
+      <!-- SEARCH BAR -->
+      <div class="search-section">
+        <mat-form-field appearance="outline" class="search-field">
+          <mat-label>Search products...</mat-label>
+          <input matInput
+                 [(ngModel)]="searchQuery"
+                 (input)="searchProducts()"
+                 placeholder="Scan barcode or search by name, category, brand">
+          <mat-icon matSuffix>search</mat-icon>
+        </mat-form-field>
+      </div>
+
+      <!-- PRODUCTS GRID -->
+      <div class="products-grid">
+        <mat-card class="product-card"
+                  *ngFor="let product of searchResults"
+                  (click)="addToCart(product)">
+          <mat-card-content>
+            <div class="product-info">
+              <div class="product-name">{{ product.name }}</div>
+              <div class="product-details">
+                <span class="product-price">₹{{ product.minSellingPrice }}</span>
+                <span class="product-stock">{{ product.quantity }} left</span>
+              </div>
+              <div class="product-meta">
+                <small>{{ product.brand }} • {{ product.category }}</small>
+              </div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+
+    </div>
+
+    <!-- RIGHT PANEL - CART & PAYMENT -->
+    <div class="cart-panel">
+
+      <!-- CART HEADER -->
+      <div class="cart-header">
+        <h3>Shopping Cart</h3>
+        <span class="item-count">{{ itemCount }} items</span>
+      </div>
+
+      <!-- CART ITEMS -->
+      <div class="cart-items" *ngIf="cartItems.length > 0">
+        <div class="cart-item" *ngFor="let item of cartItems; let i = index">
+          <div class="item-info">
+            <div class="item-name">{{ item.product.name }}</div>
+            <div class="item-price">₹{{ item.unitPrice }}</div>
+          </div>
+          <div class="item-controls">
+            <button mat-icon-button (click)="updateQuantity(i, item.quantity - 1)">
+              <mat-icon>remove</mat-icon>
+            </button>
+            <span class="quantity">{{ item.quantity }}</span>
+            <button mat-icon-button (click)="updateQuantity(i, item.quantity + 1)">
+              <mat-icon>add</mat-icon>
+            </button>
+            <button mat-icon-button color="warn" (click)="removeFromCart(i)">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+          <div class="item-total">₹{{ item.total }}</div>
+        </div>
+      </div>
+
+      <!-- EMPTY CART -->
+      <div class="empty-cart" *ngIf="cartItems.length === 0">
+        <mat-icon>shopping_cart</mat-icon>
+        <p>Cart is empty</p>
+        <small>Click on products to add them to cart</small>
+      </div>
+
+      <!-- CUSTOMER INFO -->
+      <div class="customer-section" *ngIf="cartItems.length > 0">
+        <mat-form-field appearance="outline">
+          <mat-label>Customer Name (Optional)</mat-label>
+          <input matInput [(ngModel)]="customerName">
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Phone Number (Optional)</mat-label>
+          <input matInput [(ngModel)]="customerPhone">
+        </mat-form-field>
+      </div>
+
+      <!-- TOTALS -->
+      <div class="totals-section" *ngIf="cartItems.length > 0">
+        <div class="total-row">
+          <span>Subtotal:</span>
+          <span>₹{{ subtotal }}</span>
+        </div>
+        <div class="total-row">
+          <mat-form-field appearance="outline" class="discount-field">
+            <mat-label>Discount</mat-label>
+            <input matInput type="number" [(ngModel)]="discount" min="0">
+          </mat-form-field>
+        </div>
+        <mat-divider></mat-divider>
+        <div class="total-row final-total">
+          <span><strong>TOTAL:</strong></span>
+          <span><strong>₹{{ total }}</strong></span>
+        </div>
+      </div>
+
+      <!-- PAYMENT METHODS -->
+      <div class="payment-section" *ngIf="cartItems.length > 0">
+        <h4>Payment Method</h4>
+        <div class="payment-buttons">
+          <button mat-raised-button
+                  [color]="paymentMethod === 'cash' ? 'primary' : ''"
+                  (click)="paymentMethod = 'cash'">
+            <mat-icon>payments</mat-icon>
+            Cash
+          </button>
+          <button mat-raised-button
+                  [color]="paymentMethod === 'card' ? 'primary' : ''"
+                  (click)="paymentMethod = 'card'">
+            <mat-icon>credit_card</mat-icon>
+            Card
+          </button>
+          <button mat-raised-button
+                  [color]="paymentMethod === 'upi' ? 'primary' : ''"
+                  (click)="paymentMethod = 'upi'">
+            <mat-icon>smartphone</mat-icon>
+            UPI
+          </button>
+          <button mat-raised-button
+                  [color]="paymentMethod === 'credit' ? 'primary' : ''"
+                  (click)="paymentMethod = 'credit'">
+            <mat-icon>account_balance_wallet</mat-icon>
+            Credit
+          </button>
+        </div>
+      </div>
+
+      <!-- ACTION BUTTONS -->
+      <div class="action-buttons" *ngIf="cartItems.length > 0">
+        <button mat-stroked-button (click)="clearCart()">
+          <mat-icon>clear_all</mat-icon>
+          Clear Cart
+        </button>
+        <button mat-raised-button color="primary" (click)="completeSale()">
+          <mat-icon>check_circle</mat-icon>
+          Complete Sale
+        </button>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

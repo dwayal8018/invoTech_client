@@ -1,0 +1,77 @@
+<div class="dashboard-container" [attr.data-theme]="themeService.isDarkTheme ? 'dark' : 'light'">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-left">
+      <h1 class="page-title">Dashboard</h1>
+      <p class="page-subtitle">Quick overview of your shop</p>
+    </div>
+    <div class="header-right">
+      <button mat-raised-button color="primary" class="action-btn">
+        <mat-icon>add</mat-icon> Quick Add
+      </button>
+    </div>
+  </div>
+
+  <!-- KPI Cards -->
+  <div class="kpi-grid">
+    <div class="kpi-card" [class.alert]="salesToday.value < 5000">
+      <div class="kpi-header">Today's Sales</div>
+      <div class="kpi-value">₹{{ salesToday.value }}</div>
+      <small class="kpi-trend">↑ {{ salesToday.trend }}% vs yesterday</small>
+    </div>
+    <div class="kpi-card" [class.alert]="lowStock.count > 0">
+      <div class="kpi-header">Low Stock Items</div>
+      <div class="kpi-value">{{ lowStock.count }}</div>
+      <small class="kpi-trend">Check restock</small>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-header">Pending Borrowings</div>
+      <div class="kpi-value">₹{{ pendingBorrowings.value }}</div>
+      <small class="kpi-trend">Due today: {{ pendingBorrowings.dueToday }}</small>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-header">Expiry Alerts</div>
+      <div class="kpi-value">{{ expiryAlerts.count }}</div>
+      <small class="kpi-trend">Expiring soon</small>
+    </div>
+  </div>
+
+  <!-- Charts Section -->
+  <div class="charts-section">
+    <div class="chart-card">
+      <h3>Monthly Sales Trend</h3>
+      <canvas id="monthlySalesChart"></canvas>
+    </div>
+    <div class="chart-card">
+      <h3>Stock Distribution</h3>
+      <canvas id="stockDistributionChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Recent Activity Table -->
+  <div class="recent-activity">
+    <h3>Recent Sales</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Invoice</th>
+          <th>Customer</th>
+          <th>Total</th>
+          <th>Date</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let sale of recentSales">
+          <td>{{ sale.invoice }}</td>
+          <td>{{ sale.customer }}</td>
+          <td>₹{{ sale.total }}</td>
+          <td>{{ sale.date | date:'shortDate' }}</td>
+          <td>{{ sale.status }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>

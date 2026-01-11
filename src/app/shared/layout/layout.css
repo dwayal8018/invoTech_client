@@ -1,0 +1,103 @@
+/* App Container */
+.app-container {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: #f4f6f8;
+}
+
+/* Sidebar */
+.sidebar {
+  flex-shrink: 0;
+  width: 280px;
+  background-color: #1f2937;
+  color: #fff;
+  height: 100vh;
+  transition: width 0.3s ease, transform 0.3s ease;
+  overflow-y: auto;
+  position: relative;
+  z-index: 10;
+}
+
+.sidebar.closed {
+  width: 0;
+  transform: translateX(-100%);
+}
+
+/* Sidebar Scrollbar */
+.sidebar::-webkit-scrollbar {
+  width: 6px;
+}
+.sidebar::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.2);
+  border-radius: 3px;
+}
+
+/* Main Content */
+.main-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  transition: margin-left 0.3s ease, width 0.3s ease;
+  min-width: 0;
+}
+
+/* Page Content */
+.page-content {
+  flex: 1;
+  padding: 24px;
+  overflow-y: auto;
+  background-color: #f4f6f8;
+  transition: margin-left 0.3s ease, width 0.3s ease;
+}
+
+.sidebar.closed + .main-content .page-content,
+.sidebar.closed + .main-content .navbar {
+  margin-left: 0;
+}
+
+/* Overlay for mobile/tablet */
+@media (max-width: 1199px) {
+  .sidebar {
+    position: fixed;
+    left: -280px;
+    top: 0;
+    height: 100vh;
+  }
+  .sidebar.open {
+    left: 0;
+  }
+  .main-content.sidebar-open .page-content {
+    margin-left: 0; /* overlay effect */
+  }
+  .overlay {
+    display: block;
+    position: fixed;
+    top:0;
+    left:0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0,0,0,0.4);
+    z-index: 9;
+  }
+}
+
+/* Scrollbar for page content */
+.page-content::-webkit-scrollbar {
+  width: 8px;
+}
+
+.page-content::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+
+.page-content::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 4px;
+}
+
+.page-content::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}

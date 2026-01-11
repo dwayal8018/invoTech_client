@@ -1,0 +1,51 @@
+<nav class="navbar">
+  <!-- Left: Hamburger + Logo -->
+  <div class="navbar-left">
+    <button mat-icon-button class="hamburger-btn" (click)="onToggleSidebar()">
+      <mat-icon>menu</mat-icon>
+    </button>
+    <a class="logo" routerLink="/">
+      <mat-icon>storefront</mat-icon>
+      <span>InvoTech</span>
+    </a>
+  </div>
+
+  <!-- Right: Actions -->
+  <div class="navbar-right">
+    <!-- Theme toggle -->
+    <button mat-icon-button (click)="onToggleTheme()" [attr.aria-label]="isDarkTheme ? 'Switch to Light Mode' : 'Switch to Dark Mode'">
+      <mat-icon>{{ isDarkTheme ? 'light_mode' : 'dark_mode' }}</mat-icon>
+    </button>
+
+    <!-- Notifications -->
+    <div class="nav-notification-wrapper">
+      <button mat-icon-button (click)="notificationsOpen = !notificationsOpen">
+        <mat-icon>notifications</mat-icon>
+        <span class="badge" *ngIf="notifications.length">{{ notifications.length }}</span>
+      </button>
+      <div class="notification-dropdown" *ngIf="notificationsOpen">
+        <div class="notification-item" *ngFor="let n of notifications">
+          <mat-icon>{{ getIconByType(n.type) }}</mat-icon>
+          <div class="notification-text">
+            <p>{{ n.message }}</p>
+            <span>{{ n.time }}</span>
+          </div>
+        </div>
+        <button mat-button class="view-all-btn">View All</button>
+      </div>
+    </div>
+
+    <!-- User Profile -->
+    <div class="nav-profile-wrapper">
+      <button mat-icon-button (click)="profileMenuOpen = !profileMenuOpen">
+        <mat-icon>person</mat-icon>
+      </button>
+      <div class="profile-dropdown" *ngIf="profileMenuOpen">
+        <a routerLink="/profile">Profile</a>
+        <a routerLink="/settings">Settings</a>
+        <button (click)="onToggleTheme()">Toggle Theme</button>
+        <a routerLink="/logout">Logout</a>
+      </div>
+    </div>
+  </div>
+</nav>

@@ -1,0 +1,55 @@
+<div class="sidebar" [class.mini]="isCollapsed">
+  <!-- Sidebar Header -->
+  <div class="sidebar-header">
+    <div class="logo-section">
+      <div class="logo" [class.collapsed-logo]="isCollapsed">
+        <mat-icon *ngIf="!isCollapsed">store</mat-icon>
+        <span *ngIf="!isCollapsed" class="logo-text">InvoTech</span>
+        <mat-icon *ngIf="isCollapsed" class="hamburger-icon" (click)="onToggleSidebar()">menu</mat-icon>
+      </div>
+    </div>
+    <button mat-icon-button class="toggle-btn" *ngIf="!isCollapsed" (click)="onToggleSidebar()"
+      [attr.aria-label]="isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'">
+      <mat-icon>menu</mat-icon>
+    </button>
+  </div>
+
+  <!-- Navigation Menu -->
+  <nav class="sidebar-nav">
+    <mat-list class="nav-list">
+      <mat-list-item *ngFor="let item of menuItems" [routerLink]="item.route" routerLinkActive="active"
+        (click)="setActiveItem(item)" class="nav-item" [class.collapsed]="isCollapsed">
+
+        <div class="nav-item-content">
+          <div class="nav-icon" [class.collapsed-icon]="isCollapsed">
+            <mat-icon>{{ item.icon }}</mat-icon>
+          </div>
+          <span *ngIf="!isCollapsed" class="nav-label">{{ item.label }}</span>
+        </div>
+      </mat-list-item>
+    </mat-list>
+  </nav>
+
+  <!-- Sidebar Footer -->
+  <div class="sidebar-footer" *ngIf="!isCollapsed">
+    <div class="user-info">
+      <div class="user-avatar">
+        <mat-icon>person</mat-icon>
+      </div>
+      <div class="user-details">
+        <div class="user-name">Admin User</div>
+        <div class="user-role">Administrator</div>
+      </div>
+    </div>
+    <!-- Theme Toggle Button -->
+    <!-- <div class="theme-switch">
+      <button mat-icon-button (click)="toggleTheme()"
+        [attr.aria-label]="themeService.isDarkTheme ? 'Switch to Light Mode' : 'Switch to Dark Mode'">
+        <mat-icon>
+          {{ themeService.isDarkTheme ? 'light_mode' : 'dark_mode' }}
+        </mat-icon>
+      </button>
+
+    </div> -->
+  </div>
+</div>

@@ -1,0 +1,203 @@
+<div class="products-container" [attr.data-theme]="themeService.isDarkTheme ? 'dark' : 'light'">
+<div *ngIf="!showForm"> 
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <h1 class="page-title">Products</h1>
+      <p class="page-subtitle">Manage your inventory efficiently.</p>
+    </div>
+    <div class="header-actions">
+      <button mat-raised-button color="primary" class="add-product-btn" (click)="openAddProduct()">
+        <mat-icon>add</mat-icon> Add Product
+      </button>
+    </div>
+  </div>
+
+  <!-- Quick Stats -->
+  <div class="stats-cards">
+    <div class="stat-card total-products">
+      <div class="stat-value">{{ productsCount }}</div>
+      <div class="stat-label">Total Products</div>
+    </div>
+    <div class="stat-card low-stock">
+      <div class="stat-value">{{ lowStockCount }}</div>
+      <div class="stat-label">Low Stock</div>
+    </div>
+    <div class="stat-card expiring-soon">
+      <div class="stat-value">{{ expiringSoonCount }}</div>
+      <div class="stat-label">Expiring Soon</div>
+    </div>
+  </div>
+
+  <!-- Products Table -->
+  <div class="products-table">
+    <table mat-table [dataSource]="products" class="mat-elevation-z2">
+
+      <!-- Name Column -->
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef> Name </th>
+        <td mat-cell *matCellDef="let product"> {{ product.name }} </td>
+      </ng-container>
+
+      <!-- Category Column -->
+      <ng-container matColumnDef="category">
+        <th mat-header-cell *matHeaderCellDef> Category </th>
+        <td mat-cell *matCellDef="let product"> {{ product.category }} </td>
+      </ng-container>
+
+      <!-- Brand Column -->
+      <ng-container matColumnDef="brand">
+        <th mat-header-cell *matHeaderCellDef> Brand </th>
+        <td mat-cell *matCellDef="let product"> {{ product.brand }} </td>
+      </ng-container>
+
+      <!-- Purchase Price -->
+      <ng-container matColumnDef="purchasePrice">
+        <th mat-header-cell *matHeaderCellDef> Purchase ₹ </th>
+        <td mat-cell *matCellDef="let product"> {{ product.purchasePrice | currency:'INR':'symbol':'1.0-0' }} </td>
+      </ng-container>
+
+      <!-- Min Selling Price -->
+      <ng-container matColumnDef="minSellingPrice">
+        <th mat-header-cell *matHeaderCellDef> Min Selling ₹ </th>
+        <td mat-cell *matCellDef="let product"> {{ product.minSellingPrice | currency:'INR':'symbol':'1.0-0' }} </td>
+      </ng-container>
+
+      <!-- Stock Column -->
+      <ng-container matColumnDef="stock">
+        <th mat-header-cell *matHeaderCellDef> Stock </th>
+        <td mat-cell *matCellDef="let product" [class.low-stock]="product.quantity <= product.reorderLimit">
+          {{ product.quantity }}
+        </td>
+      </ng-container>
+
+      <!-- Expiry Column -->
+      <ng-container matColumnDef="expiry">
+        <th mat-header-cell *matHeaderCellDef> Expiry </th>
+        <td mat-cell *matCellDef="let product" [class.expiring-soon]="isExpiringSoon(product.expiryDate)">
+          {{ product.expiryDate ? (product.expiryDate | date:'shortDate') : '-' }}
+        </td>
+      </ng-container>
+
+      <!-- Actions -->
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef> Actions </th>
+        <td mat-cell *matCellDef="let product">
+          <button mat-icon-button color="primary" (click)="editProduct(product)">
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button mat-icon-button color="warn" (click)="deleteProduct(product)">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+
+    </table>
+  </div>
+
+</div>
+
+<!-- Add / Edit Product Form -->
+<div class="product-form-card" *ngIf="showForm">
+
+  <h2 class="form-title">
+    {{ isEditMode ? 'Edit Product' : 'Add New Product' }}
+  </h2>
+
+  <div class="form-grid">
+
+    <mat-form-field appearance="outline">
+      <mat-label>Product Name</mat-label>
+      <input matInput [(ngModel)]="formModel.name">
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Category</mat-label>
+      <input matInput [(ngModel)]="formModel.category">
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Brand</mat-label>
+      <input matInput [(ngModel)]="formModel.brand">
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>SKU</mat-label>
+      <input matInput [(ngModel)]="formModel.sku">
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Purchase Price</mat-label>
+      <input matInput type="number" [(ngModel)]="formModel.purchasePrice">
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Min Selling Price</mat-label>
+      <input matInput type="number" [(ngModel)]="formModel.minSellingPrice">
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Selling Price</mat-label>
+      <input matInput type="number" [(ngModel)]="formModel.price">
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Quantity</mat-label>
+      <input matInput type="number" [(ngModel)]="formModel.quantity">
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Reorder Limit</mat-label>
+      <input matInput type="number" [(ngModel)]="formModel.reorderLimit">
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Expiry Date</mat-label>
+      <input matInput type="date" [(ngModel)]="formModel.expiryDate">
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Supplier</mat-label>
+      <input matInput [(ngModel)]="formModel.supplier">
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Description</mat-label>
+      <textarea matInput rows="3" [(ngModel)]="formModel.description"></textarea>
+    </mat-form-field>
+
+  </div>
+
+  <div class="form-actions">
+    <button mat-raised-button color="primary" (click)="saveProduct()">
+      {{ isEditMode ? 'Update Product' : 'Add Product' }}
+    </button>
+
+    <button mat-button (click)="cancelForm()">Cancel</button>
+  </div>
+
+</div>
+
+
+<ng-template #deleteDialog>
+
+  <div class="confirm-dialog">
+    <h3 class="confirm-title">Delete Product</h3>
+    <p class="confirm-text">
+      Are you sure you want to delete this product?
+    </p>
+
+    <div class="form-actions">
+      <button class="btn btn-secondary" (click)="dialogRef.close()">Cancel</button>
+      <button class="btn btn-danger" (click)="confirmDelete()">
+        Delete
+      </button>
+    </div>
+  </div>
+
+</ng-template>
+</div>

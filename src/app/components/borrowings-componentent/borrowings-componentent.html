@@ -1,0 +1,231 @@
+<div class="borrowings-container" [attr.data-theme]="themeService.isDarkTheme ? 'dark' : 'light'">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <h1 class="page-title">Borrowing Management</h1>
+      <p class="page-subtitle">Manage item borrowing and returns.</p>
+    </div>
+    <div class="header-actions">
+      <button mat-raised-button color="primary" class="add-borrowing-btn" (click)="addBorrowing()">
+        <mat-icon>add</mat-icon> New Borrowing
+      </button>
+    </div>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon">
+        <mat-icon>library_books</mat-icon>
+      </div>
+      <div class="stat-content">
+        <div class="stat-value">{{ getTotalBorrowings() }}</div>
+        <div class="stat-label">Total Borrowings</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon active">
+        <mat-icon>schedule</mat-icon>
+      </div>
+      <div class="stat-content">
+        <div class="stat-value">{{ getActiveBorrowings() }}</div>
+        <div class="stat-label">Active Borrowings</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon overdue">
+        <mat-icon>warning</mat-icon>
+      </div>
+      <div class="stat-content">
+        <div class="stat-value">{{ getOverdueCount() }}</div>
+        <div class="stat-label">Overdue Items</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters Section -->
+  <div class="filters-section">
+    <div class="search-filter">
+      <mat-form-field appearance="fill" class="search-field">
+        <mat-label>Search borrowings...</mat-label>
+        <input matInput [(ngModel)]="searchTerm" name="searchTerm" (input)="onSearchChange()"
+          placeholder="Product name or borrower name">
+        <mat-icon matSuffix>search</mat-icon>
+      </mat-form-field>
+    </div>
+
+    <div class="filter-controls">
+      <mat-form-field class="status-filter">
+        <mat-label>Status</mat-label>
+        <mat-select [(ngModel)]="selectedStatus" name="selectedStatus" (selectionChange)="onFilterChange()">
+          <mat-option value="borrowed">
+            <span class="status-dot borrowed"></span> Borrowed
+          </mat-option>
+          <mat-option value="returned">
+            <span class="status-dot returned"></span> Returned
+          </mat-option>
+          <mat-option value="overdue">
+            <span class="status-dot overdue"></span> Overdue
+          </mat-option>
+
+        </mat-select>
+      </mat-form-field>
+
+
+      <mat-checkbox [checked]="showOverdueOnly" (change)="showOverdueOnly = $event.checked; onFilterChange()"
+        class="overdue-filter">
+        Show Overdue Only
+      </mat-checkbox>
+    </div>
+  </div>
+
+  <!-- Borrowings Table -->
+  <div class="table-container">
+    <table mat-table [dataSource]="filteredBorrowings" matSort class="borrowings-table">
+
+      <!-- Product Name Column -->
+      <ng-container matColumnDef="productName">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Product</th>
+        <td mat-cell *matCellDef="let borrowing">{{ borrowing.productName }}</td>
+      </ng-container>
+
+      <!-- Borrower Name Column -->
+      <ng-container matColumnDef="borrowerName">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Borrower</th>
+        <td mat-cell *matCellDef="let borrowing">
+          <div class="borrower-info">
+            <div class="borrower-name">{{ borrowing.borrowerName }}</div>
+            <div class="borrower-contact">{{ borrowing.borrowerContact }}</div>
+          </div>
+        </td>
+      </ng-container>
+
+      <!-- Borrow Date Column -->
+      <ng-container matColumnDef="borrowDate">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Borrow Date</th>
+        <td mat-cell *matCellDef="let borrowing">{{ borrowing.borrowDate | date:'shortDate' }}</td>
+      </ng-container>
+
+      <!-- Expected Return Date Column -->
+      <ng-container matColumnDef="expectedReturnDate">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Expected Return</th>
+        <td mat-cell *matCellDef="let borrowing">
+          <div class="return-date" [class]="getDateStatus(borrowing)">
+            {{ borrowing.expectedReturnDate | date:'shortDate' }}
+          </div>
+        </td>
+      </ng-container>
+
+      <!-- Status Column -->
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>Status</th>
+        <td mat-cell *matCellDef="let borrowing">
+          <mat-chip [color]="getStatusColor(borrowing.status)" selected>
+            {{ getStatusText(borrowing.status) }}
+          </mat-chip>
+        </td>
+      </ng-container>
+
+      <!-- Actions Column -->
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef>Actions</th>
+        <td mat-cell *matCellDef="let borrowing">
+          <div class="action-buttons">
+            <button mat-icon-button color="primary" (click)="editBorrowing(borrowing)" matTooltip="Edit">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button mat-icon-button color="accent" (click)="returnBorrowing(borrowing)"
+              [disabled]="borrowing.status === 'returned'" matTooltip="Return Item">
+              <mat-icon>undo</mat-icon>
+            </button>
+            <button mat-icon-button color="warn" (click)="deleteBorrowing(borrowing)" matTooltip="Delete">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+    </table>
+
+    <!-- No Data Message -->
+    <div *ngIf="filteredBorrowings.length === 0" class="no-data">
+      <mat-icon>library_books</mat-icon>
+      <h3>No borrowings found</h3>
+      <p>Start by adding a new borrowing record.</p>
+    </div>
+  </div>
+
+  <!-- Borrowing Form Modal -->
+  <div *ngIf="showForm" class="modal-overlay" (click)="toggleForm()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>{{ isEditMode ? 'Edit Borrowing' : 'New Borrowing' }}</h3>
+        <button mat-icon-button (click)="toggleForm()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <form class="borrowing-form" #borrowingForm="ngForm">
+        <div class="form-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>Product</mat-label>
+            <mat-select [(ngModel)]="currentBorrowing.productId" name="productId" (selectionChange)="onProductChange()"
+              required>
+              <mat-option [value]="null">Select a product</mat-option>
+              <mat-option *ngFor="let product of products" [value]="product.id">
+                {{ product.name }}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Borrower Name</mat-label>
+            <input matInput [(ngModel)]="currentBorrowing.borrowerName" name="borrowerName" required>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Borrower Contact</mat-label>
+            <input matInput [(ngModel)]="currentBorrowing.borrowerContact" name="borrowerContact">
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Quantity</mat-label>
+            <input matInput type="number" [(ngModel)]="currentBorrowing.quantity" name="quantity" min="1" required>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Borrow Date</mat-label>
+            <input matInput [matDatepicker]="borrowPicker" [(ngModel)]="currentBorrowing.borrowDate" name="borrowDate"
+              required>
+            <mat-datepicker-toggle matIconSuffix [for]="borrowPicker"></mat-datepicker-toggle>
+            <mat-datepicker #borrowPicker></mat-datepicker>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Expected Return Date</mat-label>
+            <input matInput [matDatepicker]="returnPicker" [(ngModel)]="currentBorrowing.expectedReturnDate"
+              name="expectedReturnDate" required>
+            <mat-datepicker-toggle matIconSuffix [for]="returnPicker"></mat-datepicker-toggle>
+            <mat-datepicker #returnPicker></mat-datepicker>
+          </mat-form-field>
+        </div>
+
+        <mat-form-field appearance="outline" class="notes-field">
+          <mat-label>Notes</mat-label>
+          <textarea matInput [(ngModel)]="currentBorrowing.notes" name="notes" rows="3"></textarea>
+        </mat-form-field>
+
+        <div class="form-actions">
+          <button mat-button (click)="toggleForm()">Cancel</button>
+          <button mat-raised-button color="primary" (click)="saveBorrowing()" [disabled]="!borrowingForm.form.valid">
+            {{ isEditMode ? 'Update Borrowing' : 'Add Borrowing' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+</div>
